@@ -1,0 +1,8 @@
+# Architecture
+
+Browser console (WhatsApp-style simulator, optional browser speech) → Python HTTP API → conversation state machine → local TMS adapter → SQLite. The console retrieves paginated shipments, filters them and displays events. Confirmed requests produce an idempotency key from shipment, action and payload; the writes table has a unique key. The local adapter throttles calls and retries transient connection/time-out errors with exponential backoff. It is not a live carrier integration. Replace the adapter with the official TMS transport and map its actual API contract when credentials and documentation are supplied.
+
+Conversation: contact → collect → confirm → resolve; decline, STOP and operator takeover are separate paths. One manual reminder is permitted per contacted shipment. No automatic outbound messages. A confirmed resolution means the request was recorded, not that a parcel was delivered. SQLite persists local state across restarts. The UI masks address details in conversation history; the local database retains structured address data for simulated writeback. Use synthetic data only. The demo has no login and must not be exposed publicly without access controls and a production server.
+
+## Limitations
+PIN validation checks six-digit format only, not geographic validity. Slot parsing is rule-based and supports common date and time expressions; ambiguous or unsupported input is reprompted. Speech availability depends on browser, permission and installed voices. Browser speech services may process audio externally. No LLM or external messaging API is used. Live carrier delivery and WhatsApp are simulated.
