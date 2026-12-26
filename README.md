@@ -1,246 +1,45 @@
+# Dellivery NDR Rescue
 
-# 🚚 Dellivery NDR Rescue
+A multilingual, WhatsApp-style failed-delivery rescue prototype with a local TMS and operations console. Built with Python standard library, SQLite and vanilla HTML/JavaScript. **Simulation only:** no real WhatsApp or carrier API is connected.
 
-**Save failed deliveries through WhatsApp-style conversational recovery.**
+## Run on Windows
+Install Python 3.10 or newer. Extract the ZIP, open PowerShell in the extracted `dellivery_rescue` folder, then run:
 
-![Python](https://img.shields.io/badge/Python-3.10-blue)
-![Frontend](https://img.shields.io/badge/Frontend-HTML%20CSS%20JavaScript-orange)
-![Status](https://img.shields.io/badge/Status-Prototype-green)
-![Hackathon](https://img.shields.io/badge/Hackathon-Round%202-red)
-
-## 📌 Project Overview
-
-Dellivery NDR Rescue is a conversational delivery recovery platform designed to reduce failed deliveries and Return to Origin (RTO) through customer-friendly communication.
-
-The prototype connects a WhatsApp-style conversational assistant with a simulated Transportation Management System (TMS), allowing customers to resolve delivery issues before shipments are returned.
-
-## 🎯 Problem Statement
-
-Failed deliveries result in:
-
-- Increased RTO rates
-- Higher logistics costs
-- Repeated delivery attempts
-- Poor customer experience
-- Communication gaps between customers and logistics teams
-
-## 💡 Our Solution
-
-Dellivery NDR Rescue enables customers to:
-
-- Reschedule deliveries
-- Correct delivery addresses
-- Confirm delivery availability
-- Communicate in multiple languages
-- Confirm recovery requests
-
-Operations teams can monitor shipment recovery through a centralized dashboard.
-
-## ✨ Key Features
-
-- WhatsApp-style conversational simulator
-- Multilingual communication
-- NDR recovery workflow
-- Delivery rescheduling
-- Address correction
-- Shipment management dashboard
-- TMS integration simulation
-- Retry and backoff handling
-- Rate limiting
-- Pagination
-- Idempotent write-backs
-- Duplicate rescheduling prevention
-- Shipment activity timeline
-- Recovery metrics
-
-## 🏗️ System Architecture
-
-```text
-Customer
-   |
-   v
-WhatsApp-Style Interface
-   |
-   v
-Conversational Assistant
-   |
-   v
-NDR Recovery Engine
-   |
-   v
-Python Backend
-   |
-   v
-Simulated TMS
-   |
-   v
-Operations Dashboard
-```
-
-## 🔄 Recovery Workflow
-
-1. A delivery attempt fails.
-2. The shipment enters the NDR recovery queue.
-3. The customer communicates through the WhatsApp-style interface.
-4. The assistant identifies the delivery issue.
-5. The customer provides updated delivery information.
-6. The system requests confirmation.
-7. The confirmed request is processed.
-8. The simulated TMS is updated.
-9. Recovery activity appears on the dashboard.
-
-## 🛠️ Technology Stack
-
-| Component | Technology |
-|---|---|
-| Backend | Python |
-| Frontend | HTML5 |
-| Styling | CSS3 |
-| Client Logic | JavaScript |
-| Communication | WhatsApp-style Simulator |
-| Integration | Simulated TMS |
-| Version Control | GitHub |
-
-## 📊 Success Metrics
-
-The system focuses on:
-
-- Return to Origin (RTO) rate
-- Reattempt success rate
-- Customer response rate
-- NDR resolution rate
-- Recovered shipments
-- Pending recovery requests
-
-### RTO Rate
-
-RTO Rate = (Returned Shipments / Total Shipments) × 100
-
-### Reattempt Success Rate
-
-Reattempt Success Rate = (Successful Reattempts / Total Reattempts) × 100
-
-## 🚀 How to Run Locally
-
-### Prerequisites
-
-- Python 3.10 or later
-- Web browser
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/faraaz-13/Dellivery-NDR-Rescue.git
-```
-
-### Step 2: Open the Project
-
-```bash
-cd Dellivery-NDR-Rescue
-```
-
-### Step 3: Start the Application
-
-```bash
+```powershell
 python app.py
 ```
 
-### Step 4: Open the Dashboard
+Open http://localhost:8000. No pip install or API key is required. Stop with Ctrl+C. State is stored in `rescue.db` beside the app. To reset the synthetic demo, stop the app and delete that file, then restart. Do not delete a database containing real data.
 
-Visit:
+## Demo
+1. Select a shipment, choose English, Hindi or Tamil, and click **Contact customer**.
+2. For unavailable, send `tomorrow morning 10 am` or `परसों सुबह 10 बजे`. Confirm with `yes` or `हाँ`.
+3. For address, send a synthetic address with a six-digit PIN and landmark, then confirm. For payment, send `prepaid` or `COD`. For refusal, decline or request an operator.
+4. Try STOP on another shipment. Try one reminder, operator takeover and resolution. Review timeline and dashboard metrics.
+5. Voice input/output is optional and browser-dependent. Use synthetic data only.
 
-http://localhost:8000
+## Requirements and evidence
+- M1: `docs/discovery.md` (scope, metrics, risks).
+- M2: `TMS` in `app.py`: local adapter, pagination, throttling, retries and idempotent writes. Real API contract and credentials are not available.
+- M3: `conversation`, `slot_parse`, `TEXT`: reason-specific multilingual flow and confirmation.
+- M4: SQLite writes and per-shipment event timeline.
+- M5: console in `static/index.html`: filters, chat, takeover and metrics.
+- M6: masked event text, STOP, no refund/discount promises. Structured address data is retained locally; production privacy controls are not implemented.
+- Bonus: browser voice, Hindi/Tamil, PIN format validation, synthetic evaluation in `tests/`.
 
-## 🧪 Demo Scenario
+## Tests
+```powershell
+python -m unittest discover -s tests -v
+```
 
-### Delivery Rescheduling
+## Deployment
+Local demo is the supported mode. For a private test deployment, set `PORT`, `HOST` and `DB_PATH` as environment variables. The built-in HTTP server and unauthenticated console are NOT production-ready; add authentication, TLS, a production server and durable storage before exposing it. Do not put real customer data or secrets in Git. A hosted URL must be deployed and verified by the submitter.
 
-1. Select a failed shipment.
-2. Open the WhatsApp-style simulator.
-3. Request a new delivery date.
-4. Provide the preferred delivery time.
-5. Confirm the request.
-6. Verify the updated shipment status.
-7. Review the activity timeline.
+See `docs/architecture.md` and `docs/walkthrough.md`.
 
-### Example Conversation
+## Submission notes
+The redesigned control tower includes searchable shipment queue, status/reason filters, outcome analytics, conversation bubbles and operator controls. The demo starts with 12 synthetic shipments on first run. The dashboard's average time to resolve is measured from shipment creation, not from first contact. Rescued % means confirmed resolutions divided by contacted shipments, not actual deliveries.
 
-**Customer:** I am not available today. Please deliver tomorrow morning.
+For a hosted demonstration, configure HOST=0.0.0.0 and PORT to the hosting platform's assigned port. Python standard library only; start command: `python app.py`. Use a persistent writable volume and set DB_PATH to a file on it if state must survive restarts. This unauthenticated prototype is for synthetic demonstration only, not production or real customer data. Verify the deployed URL and keep it available through the required review period. No deployment has been performed by this package.
 
-**Assistant:** Please confirm your preferred delivery date and time.
-
-**Customer:** Yes, confirm.
-
-**Assistant:** Your delivery rescheduling request has been recorded.
-
-## 🔐 Reliability and Data Handling
-
-The prototype is designed to support:
-
-- Retry and backoff handling
-- Rate-limited requests
-- Paginated shipment retrieval
-- Idempotent write-backs
-- Duplicate request prevention
-- Customer confirmation
-- Input validation
-
-## 📋 Project Scope
-
-### Included
-
-- NDR recovery workflow
-- Customer conversation simulation
-- Shipment monitoring
-- Delivery rescheduling
-- Address correction
-- TMS integration simulation
-- Recovery metrics
-
-### Future Scope
-
-- Real WhatsApp Business API integration
-- Production TMS integration
-- Live delivery tracking
-- Advanced NDR prediction
-- Regional language expansion
-- Automated delivery risk scoring
-- Production-grade analytics
-
-## ⚠️ Prototype Limitations
-
-This is a hackathon prototype.
-
-WhatsApp communication and TMS operations are simulated. The application does not currently send real WhatsApp messages or modify production logistics systems.
-
-Shipment data is intended for demonstration purposes.
-
-## 🏆 Hackathon Submission
-
-- **Project:** Dellivery NDR Rescue
-- **Round:** Round 2
-- **Track:** Forward Deployed Engineer
-- **Domain:** Logistics, Conversational AI and Delivery Automation
-- **Development:** Solo Project
-
-## 🎥 Live Demo
-
-Deployment in progress.
-
-## 👩‍💻 Author
-
-**SHAIK ZAIBA FARAAZ**
-
-B.Tech – Electronics and Communication Engineering
-
-VEMU Institute of Technology (Autonomous)
-
-ECE '28
-
-GitHub: [faraaz-13](https://github.com/faraaz-13)
-
-Repository: [Dellivery NDR Rescue](https://github.com/faraaz-13/Dellivery-NDR-Rescue)
-
-## 📄 Conclusion
-
-Dellivery NDR Rescue demonstrates how conversational automation and logistics integration can improve failed delivery recovery, reduce operational friction and create a better customer experience.
+Synthetic evaluation: `python tests/evaluate.py` runs 300 scripted conversations. Its ₹1/contact assumption is illustrative, not a provider quote or measured cost. It excludes labor, hosting and model costs. The 195/300 confirmed requests are not proof of delivery.
